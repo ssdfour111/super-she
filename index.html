@@ -11,6 +11,19 @@
         <h1>SuperShe</h1>
         <button id="add-card">Add Card</button><br>
         <button id="total-points" hidden>Total Points</button><span id="points"></span>
+        <div class="tab">
+            <button class="tablinks active" data-tab="main-board">Main Board</button>
+            <button class="tablinks" data-tab="player-board">Player Board</button>
+        </div>
+        <div id="main-board" class="tabcontent active">
+            <img id="main-board-image" alt="Main Board" src="assets/boards/main.png">
+        </div>
+        <div id="player-board" class="tabcontent">
+            <img id="player-board-image" alt="Player Board" src="assets/boards/player.png">
+        </div>
+        <div id="card-preview">
+            <div id="preview-card"></div>
+        </div>
         <div id="card-container">
         </div>
     </body>

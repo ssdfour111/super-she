@@ -20,6 +20,7 @@ class Card {
         this.name = this.info[0];
         this.points = this.info[1];
         this.image = `assets/cards/${id}.png`;
+        this.selected = false;
     }
 }
 export {cardIds,Card};
