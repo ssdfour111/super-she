@@ -69,3 +69,8 @@ cardContainer.addEventListener('click', (event) => {
     cards[cardDivs.indexOf(clickedCard)].selected = clickedCard.classList.contains('active');
     updatePreview();
 });
+document.getElementById("test").addEventListener("click", () => {
+    for (let i of document.getElementsByClassName("slot")) {
+        i.style.setProperty("--slot-image", `url('assets/cards/${parseInt(Array.from(i.id).slice(4).join(""))%13+1}.png')`);
+    }
+});

@@ -10,7 +10,7 @@
     <body>
         <h1>SuperShe</h1>
         <button id="add-card">Add Card</button><br>
-        <button id="total-points" hidden>Total Points</button><span id="points"></span>
+        <button id="test">Test</button>
         <div class="tab">
             <button class="tablinks active" data-tab="main-board">Main Board</button>
             <button class="tablinks" data-tab="player-board">Player Board</button>
@@ -19,7 +19,41 @@
             <img id="main-board-image" alt="Main Board" src="assets/boards/main.png">
         </div>
         <div id="player-board" class="tabcontent">
-            <img id="player-board-image" alt="Player Board" src="assets/boards/player.png">
+            <div class="board">
+                <img id="player-board-image" alt="Player Board" src="assets/boards/player.png">
+                <div class="board-frame"></div>
+                <div class="board-slots">
+                    <div class="slot" id="slot1"></div>
+                    <div class="slot" id="slot2"></div>
+                    <div class="slot" id="slot3"></div>
+                    <div class="slot" id="slot4"></div>
+                    <div class="slot" id="slot5"></div>
+                    <div class="slot" id="slot6"></div>
+                    <div class="slot" id="slot7"></div>
+                    <div class="slot" id="slot8"></div>
+                    <div class="slot" id="slot9"></div>
+                    <div class="slot" id="slot10"></div>
+                    <div class="slot" id="slot11"></div>
+                    <div class="slot" id="slot12"></div>
+                    <div class="slot" id="slot13"></div>
+                    <div class="slot" id="slot14"></div>
+                    <div class="slot" id="slot15"></div>
+                </div>
+                <div class="board-side">
+                    <div class="token-text" id="organization">
+                        <span class="token-text-label">Organization Tokens:</span><br>
+                        <span class="token-text-value" id="organization-value">0</span>
+                    </div>
+                    <div class="token-text" id="rights">
+                        <span class="token-text-label">Rights Tokens:</span><br>
+                        <span class="token-text-value" id="rights-value">0</span>
+                    </div>
+                    <div class="token-text" id="civil-disobedience">
+                        <span class="token-text-label">Civil Disobedience Tokens:</span><br>
+                        <span class="token-text-value" id="civil-disobedience-value">0</span>
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="card-preview">
             <div id="preview-card"></div>
