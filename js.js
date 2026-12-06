@@ -14,7 +14,7 @@ let amountCards = 0;
 let selectedCard = null;
 let previewCard = document.getElementById("preview-card");
 const MAXCARDS_WIDTH = 7;
-const MOBILE_MAX_RATIO = 1;
+const MOBILE_MAX_RATIO = 1440/972;
 function isMobile() {
     return window.innerWidth / window.innerHeight < MOBILE_MAX_RATIO;
 }
@@ -295,51 +295,6 @@ function openTab(clickedButton) {
 for (let button of document.querySelectorAll(".tablinks")) {
     button.addEventListener("click", () => openTab(button));
 }
-document.getElementById("add-card").addEventListener("click", () => {
-    let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
-    addCard(randomCardId, false);
-});
-document.getElementById("add-card-with-cube").addEventListener("click", () => {
-    let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
-    addCard(randomCardId, true);
-});
-document.getElementById("remove-card").addEventListener("click", () => {
-    removeCard();
-});
-document.getElementById("test").addEventListener("click", async () => {
-    let answer = await confirmModal("Are you sure you want to proceed?");
-    if (answer) {
-        console.log("User clicked Yes");
-    } else {
-        console.log("User clicked No");
-    }
-});
-document.getElementById("org").addEventListener("click", () => {
-    addToken("o", false);
-});
-document.getElementById("right").addEventListener("click", () => {
-    addToken("r", false);
-});
-document.getElementById("disobedience").addEventListener("click", () => {
-    addToken("d", false);
-});
-document.getElementById("next-round").addEventListener("click", () => {
-    if (cubes > 0) {
-        confirmModal(`You still have ${cubes} action cubes left. Are you sure you want to end the round?`).then((answer) => {
-            if (answer) {
-                cubes = 0;
-                roundCheck();
-            }
-        });
-    }
-});
-document.getElementById("reset-game").addEventListener("click", () => {
-    confirmModal("Are you sure you want to reset the game?").then((answer) => {
-        if (answer) {
-            resetGame();
-        }
-    });
-});
 cardContainer.addEventListener('click', (event) => {
     const clickedCard = event.target.closest('.card');
     if (!clickedCard) return;
@@ -352,6 +307,10 @@ cardContainer.addEventListener('click', (event) => {
     selectedCard = clickedCard.classList.contains('active') ? cards[cardDivs.indexOf(clickedCard)] : null;
     cards[cardDivs.indexOf(clickedCard)].selected = clickedCard.classList.contains('active');
     updatePreview();
+});
+document.getElementById("draw-card").addEventListener('click', (event) => {
+    let randomCardId = Math.floor(Math.random() * cardIds.length)+1;
+    addCard(randomCardId);
 });
 for (let button of document.querySelectorAll(".token-button")) {
     button.addEventListener("click", () => addToken(button.dataset.token));
@@ -388,3 +347,13 @@ for (let slot of document.querySelectorAll(".slot")) {
         }
     });
 }
+let helpButton = document.getElementById("help-button");
+let helpOverlay = document.getElementById("help-overlay");
+function setHelpOpen(open) {
+    helpOverlay.hidden = !open;
+    helpButton.classList.toggle("open", open);
+    helpButton.textContent = open ? "X" : "?";
+    helpButton.setAttribute("aria-expanded", String(open));
+    helpButton.setAttribute("aria-label", open ? "Close help" : "Show help");
+}
+helpButton.addEventListener("click", () => setHelpOpen(helpOverlay.hidden));

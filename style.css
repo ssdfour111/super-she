@@ -92,6 +92,9 @@ body {
     border-radius: 0 30px 0 0;
     z-index: 20;
 }
+#card-preview p {
+    margin: 0 0 6px;
+}
 #preview-card {
     width: var(--card-w);
     height: var(--card-h);
@@ -106,7 +109,21 @@ body {
     position: relative;
     margin: 0 auto;
     aspect-ratio: 2000 / 1375;
-    width: min(100%, calc((100vh - var(--card-h)) * 2000 / 1375));
+    width: min(calc(100% - 2 * (var(--card-w) + 20px)), calc((100vh - var(--card-h)) * 2000 / 1375));
+}
+#draw-card {
+    position: absolute;
+    left: calc(100% + 20px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--card-w);
+    height: var(--card-h);
+    box-sizing: border-box;
+    border: 2px dashed black;
+    border-radius: 10px;
+    text-align: center;
+    line-height: var(--card-h);
+    font-size: 1.5em;
 }
 .tabcontent .board img {
     width: 100%;
@@ -196,4 +213,49 @@ body {
 .token-button-disobedience {
     left: 68.91%;
     top: 16.52%;
+}
+#help-button {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 600;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 2px solid black;
+    border-radius: 50%;
+    background-color: white;
+    font-size: 1.3em;
+    font-weight: bold;
+    cursor: pointer;
+}
+#help-button:hover {
+    background-color: #ddd;
+}
+#help-button.open {
+    position: fixed;
+}
+#help-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: #f4f4f4;
+    color: black;
+    text-align: left;
+}
+#help-overlay[hidden] {
+    display: none;
+}
+#help-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 60px 20px 40px;
+}
+#help-content ul {
+    list-style: "- ";
+}
+#help-content ul ul {
+    list-style: circle;
 }

@@ -8,13 +8,55 @@
         <script src="js.js" type="module" defer></script>
     </head>
     <body>
+        <button id="help-button" type="button" aria-label="Show help" aria-expanded="false" aria-controls="help-overlay">?</button>
+        <div id="help-overlay" hidden>
+            <div id="help-content">
+                <h2>Setup:</h2>
+                <ul>
+                    <li>You start with:
+                        <ul>
+                            <li>8 action cubes</li>
+                            <li>3 random women's rights cards</li>
+                            <li>One of each token</li>
+                        </ul>
+                    </li>
+                </ul>
+                <h2>Turn Structure:</h2>
+                <ul>
+                    <li>During your turn you have three actions:
+                        <ul>
+                            <li>Play a women rights card</li>
+                            <li>Advocate for reforms</li>
+                            <li>Draw more women rights cards</li>
+                        </ul>
+                    </li>
+                    <li>Each action takes an action cube</li>
+                    <li>To play a card, you click a space on the player board and lose the token cost of that card</li>
+                    <li>To gain advocate for reforms, click on the circle corresponding to the type of token</li>
+                    <li>To draw a card, click on the "Draw Card" button</li>
+                </ul>
+                <h2>Round Structure:</h2>
+                <ul>
+                    <li>There are four rounds in a game</li>
+                    <li>After each round:
+                        <ul>
+                            <li>You regain one less than the amount of action cubes you had in the previous round</li>
+                            <li>Your unplayed cards reset</li>
+                        </ul>
+                    </li>
+                </ul>
+                <h2>Game End and Scoring:</h2>
+                <ul>
+                    <li>At the end of a game, your score is the total number of points on all played cards (cards on the player board)
+                        <ul>
+                            <li>It will be displayed at the end of a game</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
         <h1>SuperShe</h1>
-        <p><b>Round: <span id="round">1</span></b></p>
-        <p><b>Cubes: <span id="cubes">8</span></b></p>
-        <button id="add-card">Add Card</button><button id="add-card-with-cube">Add Card with Cube</button><button id="remove-card">Remove Card</button><br>
-        <button id="test">Test</button><br>
-        <button id="org">Add Organization Token</button><button id="right">Add Rights Token</button><button id="disobedience">Add Civil Disobedience Token</button><br>
-        <button id="next-round">Next Round</button><button id="reset-game">Reset Game</button><br>
+        <hr>
         <div class="tab">
             <button class="tablinks active" data-tab="main-board">Main Board</button>
             <button class="tablinks" data-tab="player-board">Player Board</button>
@@ -48,6 +90,7 @@
                     <div class="slot" id="slot14"></div>
                     <div class="slot" id="slot15"></div>
                 </div>
+                <div id="draw-card">Draw a Card</div>
                 <div class="board-side">
                     <div class="token-text" id="organization">
                         <span class="token-text-label">Organization Tokens:</span><br>
@@ -65,6 +108,8 @@
             </div>
         </div>
         <div id="card-preview">
+            <p><b>Round: <span id="round">1</span></b></p>
+            <p><b>Cubes: <span id="cubes">8</span></b></p>
             <div id="preview-card"></div>
         </div>
         <div id="card-container">
