@@ -1,3 +1,7 @@
+:root {
+    --card-h: min(3.43in, 28vh, 45vw);
+    --card-w: calc(var(--card-h) * 2.2 / 3.43);
+}
 html {
     background-color: #d8d7d7;
 }
@@ -6,7 +10,7 @@ body {
     background-color: #f4f4f4;
     margin: 20px;
     padding: 20px;
-    padding-bottom: calc(3.43in + 20px);
+    padding-bottom: calc(var(--card-h) + 20px);
     border-radius: 15px;
     color: black;
     justify-content: center;
@@ -14,7 +18,7 @@ body {
 }
 #card-container {
     position: fixed;
-    left: calc(2.2in + 40px);
+    left: calc(var(--card-w) + 40px);
     right: 10px;
     bottom: 20px;
     display: flex;
@@ -23,14 +27,14 @@ body {
     z-index: 10;
 }
 .card {
-    width: 2.2in;
-    height: 3.43in;
+    width: var(--card-w);
+    height: var(--card-h);
     background-color: red;
     background-size: cover;
     background-image: var(--card-image);
     border-radius: 10px;
     transition: 0.2s;
-    flex: 0 0 2.2in;
+    flex: 0 0 var(--card-w);
     border: 3px solid white;
 }
 .card:hover {
@@ -70,7 +74,7 @@ body {
 .tabcontent img {
     display: block;
     width: auto;
-    height: calc(100vh - 3.43in);
+    height: calc(100vh - var(--card-h));
     margin: 0 auto;
     max-width: 100%;
     object-fit: contain;
@@ -86,19 +90,20 @@ body {
     z-index: 20;
 }
 #preview-card {
-    width: 2.2in;
-    height: 3.43in;
+    width: var(--card-w);
+    height: var(--card-h);
     border-radius: 10px;
     background-color: #ddd;
     background-size: cover;
     transition: 0.5s;
     background-image: var(--card-image, url('assets/cards/blank.png'));
 }
+#nl-badge-frame { display: none !important; }
 .board {
     position: relative;
     margin: 0 auto;
     aspect-ratio: 2000 / 1375;
-    width: min(100%, calc((100vh - 3.43in) * 2000 / 1375));
+    width: min(100%, calc((100vh - var(--card-h)) * 2000 / 1375));
 }
 .tabcontent .board img {
     width: 100%;
@@ -157,7 +162,7 @@ body {
     position: relative;
     margin: 0 auto;
     aspect-ratio: 6720 / 3552;
-    width: min(100%, calc((100vh - 3.43in) * 6720 / 3552));
+    width: min(100%, calc((100vh - var(--card-h)) * 6720 / 3552));
 }
 .tabcontent .main-board-wrap img {
     width: 100%;

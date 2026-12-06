@@ -14,6 +14,16 @@ let amountCards = 0;
 let selectedCard = null;
 let previewCard = document.getElementById("preview-card");
 const MAXCARDS_WIDTH = 7;
+const MOBILE_MAX_RATIO = 1;
+function isMobile() {
+    return window.innerWidth / window.innerHeight < MOBILE_MAX_RATIO;
+}
+function windowSizeWarning() {
+    if (isMobile()) {
+        infoModal("This website is not formatted well for phones or similar screen ratios.");
+    }
+}
+windowSizeWarning();
 function roundCheck() {
     document.getElementById("round").textContent = round;
     document.getElementById("cubes").textContent = cubes;
@@ -30,6 +40,7 @@ function roundCheck() {
                 document.getElementById("round").textContent = round;
                 document.getElementById("cubes").textContent = cubes;
                 infoModal(`You have ${cubes} action cubes.`);
+                resetHand();
             });
         }
     }
@@ -51,6 +62,7 @@ function resetGame() {
     cardContainer.replaceChildren();
     amountCards = 0;
     selectedCard = null;
+    resetHand();
     updatePreview();
     updateTokenDisplay();
     roundCheck();
@@ -183,17 +195,51 @@ function addToken(t, removeCube = true) {
         return false;
     }
 }
-function addCard(card) {
-    let c = new Card(card);
-    cards.push(c);
-    let newCard = document.createElement("div");
-    cardDivs.push(newCard);
-    newCard.classList.add("card");
-    newCard.style.setProperty("--card-image", `url(${c.image})`);
-    cardContainer.appendChild(newCard);
-    amountCards++;
-    checkMargin(amountCards);
+function addCard(card, removeCube = true) {
+    if (removeCube) {
+        if (cubes < 1) {
+            infoModal("Not enough action cubes to gain a card.");
+            return;
+        }
+        confirmModal("Are you sure you want to use an action cube to gain a card?").then((answer) => {
+            if (answer) {
+                let c = new Card(card);
+                cards.push(c);
+                let newCard = document.createElement("div");
+                cardDivs.push(newCard);
+                newCard.classList.add("card");
+                newCard.style.setProperty("--card-image", `url(${c.image})`);
+                cardContainer.appendChild(newCard);
+                amountCards++;
+                checkMargin(amountCards);
+                cubes--;
+                roundCheck();
+            } else {
+                return;
+            }
+        });
+    } else {
+        let c = new Card(card);
+        cards.push(c);
+        let newCard = document.createElement("div");
+        cardDivs.push(newCard);
+        newCard.classList.add("card");
+        newCard.style.setProperty("--card-image", `url(${c.image})`);
+        cardContainer.appendChild(newCard);
+        amountCards++;
+        checkMargin(amountCards);
+    }
 }
+function resetHand() {
+    cards = [];
+    cardDivs = [];
+    cardContainer.replaceChildren();
+    for (let i = 0; i < 3; i++) {
+        let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
+        addCard(randomCardId, false);
+    }
+}
+resetHand();
 function removeCard() {
     if (selectedCard) {
         let index = cards.indexOf(selectedCard);
@@ -208,15 +254,19 @@ function removeCard() {
 }
 function checkMargin(c) {
     const DEFAULTMARGIN = 0;
-    const CARDWIDTH = 217.2;
+    if (!cardContainer.firstElementChild) return;
+    const CARDWIDTH = cardContainer.firstElementChild.getBoundingClientRect().width;
     let handWidth = Math.min(MAXCARDS_WIDTH * CARDWIDTH, cardContainer.clientWidth);
     let calculatedMargin = (c > 1) ? (c * CARDWIDTH - handWidth) / (c - 1) : 0;
     let margin = Math.max(DEFAULTMARGIN, calculatedMargin);
     for (let i of cardContainer.children) {
-        i.style.marginRight = `${-margin}px`;
+        i.style.marginRight = (i === cardContainer.lastElementChild) ? "0px" : `${-margin}px`;
     }
 }
-window.addEventListener("resize", () => checkMargin(amountCards));
+window.addEventListener("resize", () => {
+    checkMargin(amountCards);
+    windowSizeWarning();
+});
 function updatePreview() {
     let selectedCard = cards.find((c) => c.selected);
     if (selectedCard) {
@@ -247,7 +297,11 @@ for (let button of document.querySelectorAll(".tablinks")) {
 }
 document.getElementById("add-card").addEventListener("click", () => {
     let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
-    addCard(randomCardId);
+    addCard(randomCardId, false);
+});
+document.getElementById("add-card-with-cube").addEventListener("click", () => {
+    let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
+    addCard(randomCardId, true);
 });
 document.getElementById("remove-card").addEventListener("click", () => {
     removeCard();
