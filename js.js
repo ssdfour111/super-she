@@ -1,10 +1,137 @@
 import {cardIds,Card} from "./game_info.js";
 let cards = [];
+let playedCards = new Array(15).fill(null);
 let cardDivs = [];
+let tokenAmounts = new Map([
+    ["Organization", 0],
+    ["Rights", 0],
+    ["Civil Disobedience", 0]
+]);
 let cardContainer = document.getElementById("card-container");
 let amountCards = 0;
+let selectedCard = null;
 let previewCard = document.getElementById("preview-card");
 const MAXCARDS_WIDTH = 7;
+async function confirmModal(message) {
+    let modal = document.createElement("div");
+    modal.innerHTML = `
+    <div id="background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center; z-index: 1000;">
+        <div style="background-color: white; padding: 20px; border-radius: 5px; width: 320px;">
+            <span style="float: right; cursor: pointer; font-size:24px;" id="modalClose" hidden>&times;</span>
+            <p>${message}</p>
+            <button id="modalYes" style="margin-top: 10px; margin-right: 10px;">Yes</button>
+            <button id="modalNo" style="margin-top: 10px;">No</button>
+        </div>
+    </div>
+    `;
+    document.body.appendChild(modal);   
+    // document.getElementById("modalClose").onclick = function () {
+    //     document.body.removeChild(modal);
+    //     console.log("Modal closed");
+    //     return false;
+    // };
+    // document.getElementById("background").onclick = function (event) {
+    //     if (event.target.id === "background") {
+    //         document.body.removeChild(modal);
+    //         console.log("Modal closed by clicking outside");
+    //         return false;
+    //     }
+    // };
+    document.getElementById("modalYes").focus();
+    try {
+        return await new Promise((resolve) => {
+
+            document.getElementById("modalYes").onclick = function () {
+                document.body.removeChild(modal);
+                resolve(true);
+            };
+            document.getElementById("modalNo").onclick = function () {
+                document.body.removeChild(modal);
+                resolve(false);
+            };
+        });
+    } finally {
+        if (document.body.contains(modal)) {
+            document.body.removeChild(modal);
+        }
+    }
+}
+async function infoModal(message) {
+    let modal = document.createElement("div");
+    modal.innerHTML = `
+    <div id="background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center;">
+        <div style="background-color: white; padding: 20px; border-radius: 5px; width: 320px;">
+            <span style="float: right; cursor: pointer; font-size:24px;" id="modalClose" hidden>&times;</span>
+            <p>${message}</p>
+            <button id="modalOk" style="margin-top: 10px;">OK</button>
+        </div>
+    </div>
+    `;
+    document.body.appendChild(modal);
+    // document.getElementById("modalClose").onclick = function () {
+    //     document.body.removeChild(modal);
+    // };
+    // document.getElementById("background").onclick = function (event) {
+    //     if (event.target.id === "background") {
+    //         document.body.removeChild(modal);
+    //     }
+    // };
+    document.getElementById("modalOk").focus();
+    try {
+        return await new Promise((resolve) => {
+
+            document.getElementById("modalOk").onclick = function () {
+                document.body.removeChild(modal);
+                resolve();
+            };
+        });
+    } finally {
+        if (document.body.contains(modal)) {
+            document.body.removeChild(modal);
+        }
+    }
+}
+function updateTokenDisplay() {
+    for (let [type, amount] of tokenAmounts) {
+        let valueElement = document.getElementById(type.toLowerCase().split(" ").join("-")+"-value");
+        if (valueElement) {
+            valueElement.textContent = amount;
+        } else {
+            console.error(`Token element for ${type} not found`);
+        }
+    }
+}
+function addToken(t) {
+    let type;
+    switch (t) {
+        case "o":
+            type = "Organization";
+            break;
+        case "r":
+            type = "Rights";
+            break;
+        case "d":
+            type = "Civil Disobedience";
+            break;
+        default:
+            console.error("Invalid token type");
+            return false;
+    }
+    if (tokenAmounts.has(type)) {
+        confirmModal(`Are you sure you want to use an action cube to gain a token of ${type}?`).then((answer) => {
+            if (answer) {
+                tokenAmounts.set(type, tokenAmounts.get(type) + 1);
+                updateTokenDisplay();
+                return true;
+            } else {
+                return false;
+            }
+        });
+    } else {
+        console.error("Token type not found in map");
+        return false;
+    }
+}
 function addCard(card) {
     let c = new Card(card);
     cards.push(c);
@@ -15,6 +142,18 @@ function addCard(card) {
     cardContainer.appendChild(newCard);
     amountCards++;
     checkMargin(amountCards);
+}
+function removeCard() {
+    if (selectedCard) {
+        let index = cards.indexOf(selectedCard);
+        cards.splice(index, 1);
+        let cardDiv = cardDivs.splice(index, 1)[0];
+        cardContainer.removeChild(cardDiv);
+        amountCards--;
+        checkMargin(amountCards);
+        selectedCard = null;
+        updatePreview();
+    }
 }
 function checkMargin(c) {
     const DEFAULTMARGIN = 0;
@@ -38,7 +177,9 @@ function updatePreview() {
 function totalCardPoints(list) {
     let total = 0;
     for (let i of list) {
-        total += i.points;
+        if (i) {
+            total += i.points;
+        }
     }
     return total;
 }
@@ -57,6 +198,9 @@ document.getElementById("add-card").addEventListener("click", () => {
     let randomCardId = Math.floor(Math.random() * cardIds.length) + 1;
     addCard(randomCardId);
 });
+document.getElementById("remove-card").addEventListener("click", () => {
+    removeCard();
+});
 cardContainer.addEventListener('click', (event) => {
     const clickedCard = event.target.closest('.card');
     if (!clickedCard) return;
@@ -66,11 +210,58 @@ cardContainer.addEventListener('click', (event) => {
         cards[cardDivs.indexOf(currentActive)].selected = false;
     }
     clickedCard.classList.toggle('active');
+    selectedCard = clickedCard.classList.contains('active') ? cards[cardDivs.indexOf(clickedCard)] : null;
     cards[cardDivs.indexOf(clickedCard)].selected = clickedCard.classList.contains('active');
     updatePreview();
 });
-document.getElementById("test").addEventListener("click", () => {
-    for (let i of document.getElementsByClassName("slot")) {
-        i.style.setProperty("--slot-image", `url('assets/cards/${parseInt(Array.from(i.id).slice(4).join(""))%13+1}.png')`);
+document.getElementById("test").addEventListener("click", async () => {
+    let answer = await confirmModal("Are you sure you want to proceed?");
+    if (answer) {
+        console.log("User clicked Yes");
+    } else {
+        console.log("User clicked No");
     }
 });
+for (let button of document.querySelectorAll(".token-button")) {
+    button.addEventListener("click", () => addToken(button.dataset.token));
+}
+document.getElementById("org").addEventListener("click", () => {
+    addToken("o");
+});
+document.getElementById("right").addEventListener("click", () => {
+    addToken("r");
+});
+document.getElementById("disobedience").addEventListener("click", () => {
+    addToken("d");
+});
+for (let slot of document.querySelectorAll(".slot")) {
+    slot.addEventListener("click", () => {
+        let index = parseInt(slot.id.slice(4))-1;
+        if (playedCards[index]) {
+            infoModal(`Slot ${index+1} already has a card: ${playedCards[index].name}.`);
+            return;
+        }
+        if (selectedCard) {
+            let cost = selectedCard.cost;
+            if (tokenAmounts.get("Organization") < cost[0] || tokenAmounts.get("Rights") < cost[1] || tokenAmounts.get("Civil Disobedience") < cost[2]) {
+                infoModal(`Not enough tokens to place ${selectedCard.name}. Need: Organization: ${cost[0]>tokenAmounts.get("Organization") ? cost[0] - tokenAmounts.get("Organization") : 0}, Rights: ${cost[1]>tokenAmounts.get("Rights") ? cost[1] - tokenAmounts.get("Rights") : 0}, Civil Disobedience: ${cost[2]>tokenAmounts.get("Civil Disobedience") ? cost[2] - tokenAmounts.get("Civil Disobedience") : 0}.`);
+                return;
+            }
+            confirmModal(`Are you sure you want to place ${selectedCard.name} in this slot?`).then((answer) => {
+                if (answer) {
+                    for (let i = 0; i < cost.length; i++) {
+                        tokenAmounts.set(["Organization", "Rights", "Civil Disobedience"][i], tokenAmounts.get(["Organization", "Rights", "Civil Disobedience"][i]) - cost[i]);
+                    }
+                    updateTokenDisplay();
+                    let tempCard = new Card(selectedCard.id);
+                    tempCard.selected = false;
+                    playedCards[index] = tempCard;
+                    console.log(`Placed ${selectedCard.name} in slot ${index}`);
+                    removeCard();
+                    slot.style.setProperty("--slot-image", `url(${tempCard.image})`);
+                    selectedCard = null;
+                }
+            });
+        }
+    });
+}

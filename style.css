@@ -30,7 +30,7 @@ body {
     border-radius: 10px;
     transition: 0.2s;
     flex: 0 0 2.2in;
-    border: 3px solid transparent;
+    border: 3px solid white;
 }
 .card:hover {
     border: 3px solid black;
@@ -151,4 +151,40 @@ body {
 }
 .token-text-value::before {
     content: "\00a0";
+}
+.main-board-wrap {
+    position: relative;
+    margin: 0 auto;
+    aspect-ratio: 6720 / 3552;
+    width: min(100%, calc((100vh - 3.43in) * 6720 / 3552));
+}
+.tabcontent .main-board-wrap img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+.token-button {
+    position: absolute;
+    width: 15.84%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+.token-button:focus-visible {
+    outline: 3px solid black;
+}
+.token-button-org {
+    left: 13.90%;
+    top: 16.52%;
+}
+.token-button-rights {
+    left: 42.24%;
+    top: 9.47%;
+}
+.token-button-disobedience {
+    left: 68.91%;
+    top: 16.52%;
 }
