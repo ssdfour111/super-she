@@ -29,16 +29,19 @@ body {
 .card {
     width: var(--card-w);
     height: var(--card-h);
-    background-color: red;
+    background-color: white;
     background-size: cover;
     background-image: var(--card-image);
     border-radius: 10px;
     transition: 0.2s;
     flex: 0 0 var(--card-w);
+    position: relative;
+    z-index: 0;
     border: 3px solid white;
 }
 .card:hover {
     border: 3px solid black;
+    transform: translateY(-50px);
 }
 .card.active {
     border: 3px solid green;
