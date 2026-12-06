@@ -1,17 +1,60 @@
 import {cardIds,Card} from "./game_info.js";
+let round = 1;
+let cubes = 8;
 let cards = [];
 let playedCards = new Array(15).fill(null);
 let cardDivs = [];
 let tokenAmounts = new Map([
-    ["Organization", 0],
-    ["Rights", 0],
-    ["Civil Disobedience", 0]
+    ["Organization", 1],
+    ["Rights", 1],
+    ["Civil Disobedience", 1]
 ]);
 let cardContainer = document.getElementById("card-container");
 let amountCards = 0;
 let selectedCard = null;
 let previewCard = document.getElementById("preview-card");
 const MAXCARDS_WIDTH = 7;
+function roundCheck() {
+    document.getElementById("round").textContent = round;
+    document.getElementById("cubes").textContent = cubes;
+    if (cubes === 0) {
+        if (round >= 4) {
+            infoModal(`You have no more action cubes. The game is over. Click OK to see your score.`).then(() => {
+                let totalPoints = totalCardPoints(playedCards);
+                infoModal(`Your total points: ${totalPoints}`);
+            });
+        } else {
+            infoModal(`You have no more action cubes. The round is over. Click OK to start the next round.`).then(() => {
+                round++;
+                cubes = 9 - round;
+                document.getElementById("round").textContent = round;
+                document.getElementById("cubes").textContent = cubes;
+                infoModal(`You have ${cubes} action cubes.`);
+            });
+        }
+    }
+}
+function resetGame() {
+    round = 1;
+    cubes = 8;
+    cards = [];
+    playedCards = new Array(15).fill(null);
+    cardDivs = [];
+    tokenAmounts = new Map([
+        ["Organization", 1],
+        ["Rights", 1],
+        ["Civil Disobedience", 1]
+    ]);
+    for (let slot of document.querySelectorAll(".slot")) {
+        slot.style.removeProperty("--slot-image");
+    }
+    cardContainer.replaceChildren();
+    amountCards = 0;
+    selectedCard = null;
+    updatePreview();
+    updateTokenDisplay();
+    roundCheck();
+}
 async function confirmModal(message) {
     let modal = document.createElement("div");
     modal.innerHTML = `
@@ -59,7 +102,7 @@ async function confirmModal(message) {
 async function infoModal(message) {
     let modal = document.createElement("div");
     modal.innerHTML = `
-    <div id="background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center;">
+    <div id="background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center; z-index: 1000;">
         <div style="background-color: white; padding: 20px; border-radius: 5px; width: 320px;">
             <span style="float: right; cursor: pointer; font-size:24px;" id="modalClose" hidden>&times;</span>
             <p>${message}</p>
@@ -101,7 +144,11 @@ function updateTokenDisplay() {
         }
     }
 }
-function addToken(t) {
+function addToken(t, removeCube = true) {
+    if (cubes < 1) {
+        infoModal("Not enough action cubes to gain a token.");
+        return false;
+    }
     let type;
     switch (t) {
         case "o":
@@ -122,6 +169,10 @@ function addToken(t) {
             if (answer) {
                 tokenAmounts.set(type, tokenAmounts.get(type) + 1);
                 updateTokenDisplay();
+                if (removeCube) {
+                    cubes--;
+                    roundCheck();
+                }
                 return true;
             } else {
                 return false;
@@ -201,6 +252,40 @@ document.getElementById("add-card").addEventListener("click", () => {
 document.getElementById("remove-card").addEventListener("click", () => {
     removeCard();
 });
+document.getElementById("test").addEventListener("click", async () => {
+    let answer = await confirmModal("Are you sure you want to proceed?");
+    if (answer) {
+        console.log("User clicked Yes");
+    } else {
+        console.log("User clicked No");
+    }
+});
+document.getElementById("org").addEventListener("click", () => {
+    addToken("o", false);
+});
+document.getElementById("right").addEventListener("click", () => {
+    addToken("r", false);
+});
+document.getElementById("disobedience").addEventListener("click", () => {
+    addToken("d", false);
+});
+document.getElementById("next-round").addEventListener("click", () => {
+    if (cubes > 0) {
+        confirmModal(`You still have ${cubes} action cubes left. Are you sure you want to end the round?`).then((answer) => {
+            if (answer) {
+                cubes = 0;
+                roundCheck();
+            }
+        });
+    }
+});
+document.getElementById("reset-game").addEventListener("click", () => {
+    confirmModal("Are you sure you want to reset the game?").then((answer) => {
+        if (answer) {
+            resetGame();
+        }
+    });
+});
 cardContainer.addEventListener('click', (event) => {
     const clickedCard = event.target.closest('.card');
     if (!clickedCard) return;
@@ -214,26 +299,9 @@ cardContainer.addEventListener('click', (event) => {
     cards[cardDivs.indexOf(clickedCard)].selected = clickedCard.classList.contains('active');
     updatePreview();
 });
-document.getElementById("test").addEventListener("click", async () => {
-    let answer = await confirmModal("Are you sure you want to proceed?");
-    if (answer) {
-        console.log("User clicked Yes");
-    } else {
-        console.log("User clicked No");
-    }
-});
 for (let button of document.querySelectorAll(".token-button")) {
     button.addEventListener("click", () => addToken(button.dataset.token));
 }
-document.getElementById("org").addEventListener("click", () => {
-    addToken("o");
-});
-document.getElementById("right").addEventListener("click", () => {
-    addToken("r");
-});
-document.getElementById("disobedience").addEventListener("click", () => {
-    addToken("d");
-});
 for (let slot of document.querySelectorAll(".slot")) {
     slot.addEventListener("click", () => {
         let index = parseInt(slot.id.slice(4))-1;
@@ -260,6 +328,7 @@ for (let slot of document.querySelectorAll(".slot")) {
                     removeCard();
                     slot.style.setProperty("--slot-image", `url(${tempCard.image})`);
                     selectedCard = null;
+                    roundCheck();
                 }
             });
         }

@@ -10,6 +10,7 @@ body {
     border-radius: 15px;
     color: black;
     justify-content: center;
+    text-align: center;
 }
 #card-container {
     position: fixed;
