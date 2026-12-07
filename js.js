@@ -37,6 +37,11 @@ function roundCheck() {
             infoModal(`You have no more action cubes. The round is over. Click OK to start the next round.`).then(() => {
                 round++;
                 cubes = 9 - round;
+                tokenAmounts = new Map([
+                    ["Organization", 1],
+                    ["Rights", 1],
+                    ["Civil Disobedience", 1]
+                ]);
                 document.getElementById("round").textContent = round;
                 document.getElementById("cubes").textContent = cubes;
                 infoModal(`You have ${cubes} action cubes.`);
