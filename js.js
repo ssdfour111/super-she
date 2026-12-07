@@ -240,6 +240,7 @@ function resetHand() {
     }
 }
 resetHand();
+updateTokenDisplay();
 function removeCard() {
     if (selectedCard) {
         let index = cards.indexOf(selectedCard);
@@ -327,12 +328,16 @@ for (let slot of document.querySelectorAll(".slot")) {
             if (tokenAmounts.get("Organization") < cost[0] || tokenAmounts.get("Rights") < cost[1] || tokenAmounts.get("Civil Disobedience") < cost[2]) {
                 infoModal(`Not enough tokens to place ${selectedCard.name}. Need: Organization: ${cost[0]>tokenAmounts.get("Organization") ? cost[0] - tokenAmounts.get("Organization") : 0}, Rights: ${cost[1]>tokenAmounts.get("Rights") ? cost[1] - tokenAmounts.get("Rights") : 0}, Civil Disobedience: ${cost[2]>tokenAmounts.get("Civil Disobedience") ? cost[2] - tokenAmounts.get("Civil Disobedience") : 0}.`);
                 return;
+            } else if (cubes < 1) {
+                infoModal(`Not enough action cubes to place ${selectedCard.name}.`)
+                return;
             }
             confirmModal(`Are you sure you want to place ${selectedCard.name} in this slot?`).then((answer) => {
                 if (answer) {
                     for (let i = 0; i < cost.length; i++) {
                         tokenAmounts.set(["Organization", "Rights", "Civil Disobedience"][i], tokenAmounts.get(["Organization", "Rights", "Civil Disobedience"][i]) - cost[i]);
                     }
+                    cubes--;
                     updateTokenDisplay();
                     let tempCard = new Card(selectedCard.id);
                     tempCard.selected = false;
